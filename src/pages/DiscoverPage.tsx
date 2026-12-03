@@ -10,11 +10,17 @@ export function DiscoverPage() {
   const [posts, setPosts] = useState<FeedPost[]>([])
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
+  const [warning, setWarning] = useState('')
   useDocumentTitle('Discover — ORBITAL')
 
   useEffect(() => {
     let active = true
-    void fetchFeed(user?.id).then((result) => { if (active) setPosts(result) })
+    void fetchFeed(user?.id).then((result) => {
+      if (active) {
+        setPosts(result.posts)
+        setWarning(result.warning || '')
+      }
+    })
       .catch((result: unknown) => { if (active) setError(result instanceof Error ? result.message : 'Could not load discovery.') })
     return () => { active = false }
   }, [user?.id])
@@ -40,6 +46,7 @@ export function DiscoverPage() {
         </label>
       </header>
       {error && <p role="alert" className="mb-5 text-center text-sm text-danger">{error}</p>}
+      {warning && <p role="status" className="mb-5 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-muted">{warning}</p>}
       {filtered.length ? (
         <div className="social-discover-grid">
           {filtered.map(({ photo, author }) => {

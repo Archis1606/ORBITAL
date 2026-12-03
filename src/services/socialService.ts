@@ -26,6 +26,7 @@ export type FeedPost = {
   isSaved: boolean
   commentsCount: number
 }
+export type FeedResult = { posts: FeedPost[]; warning?: string }
 
 function getLocalSet(key: string): string[] {
   try {
@@ -73,7 +74,7 @@ function mapRow(row: PhotoRow): Photo {
   }
 }
 
-export async function fetchFeed(viewerId?: string): Promise<FeedPost[]> {
+export async function fetchFeed(viewerId?: string): Promise<FeedResult> {
   if (isSupabaseConfigured()) {
     const { data: rows, error } = await supabase
       .from('photos')
@@ -98,8 +99,12 @@ export async function fetchFeed(viewerId?: string): Promise<FeedPost[]> {
         ? supabase.from('comments').select('photo_id').in('photo_id', photoIds)
         : Promise.resolve({ data: [], error: null }),
     ])
-    const queryError = profileResult.error || likeResult.error || saveResult.error || commentResult.error
-    if (queryError) throw new Error(queryError.message)
+    const warnings = [
+      profileResult.error && 'Profile details',
+      likeResult.error && 'Likes',
+      saveResult.error && 'Saved status',
+      commentResult.error && 'Comments',
+    ].filter(Boolean)
 
     const profileById = new Map((profileResult.data || []).map((profile) => [profile.user_id, profile]))
     const likedIds = new Set((likeResult.data || []).filter((like) => like.user_id === viewerId).map((like) => like.photo_id))
@@ -111,7 +116,7 @@ export async function fetchFeed(viewerId?: string): Promise<FeedPost[]> {
       commentCounts.set(comment.photo_id, (commentCounts.get(comment.photo_id) || 0) + 1)
     }
 
-    return Promise.all(photoRows.map(async (row) => {
+    const posts = await Promise.all(photoRows.map(async (row) => {
       const profile = profileById.get(row.user_id)
       const photo = mapRow(row)
       if (photo.storageBucket === 'private-photos' && photo.storagePath) {
@@ -119,7 +124,7 @@ export async function fetchFeed(viewerId?: string): Promise<FeedPost[]> {
         if (error) throw new Error(error.message)
         photo.customImageUrl = data.signedUrl
       }
-      photo.likesCount = likeCounts.get(row.id) || 0
+      photo.likesCount = Math.max(row.likes_count || 0, likeCounts.get(row.id) || 0)
       return {
         photo,
         author: {
@@ -133,12 +138,18 @@ export async function fetchFeed(viewerId?: string): Promise<FeedPost[]> {
         commentsCount: commentCounts.get(row.id) || 0,
       }
     }))
+    return {
+      posts,
+      warning: warnings.length
+        ? `${warnings.join(', ')} could not be loaded. Photographs are still shown.`
+        : undefined,
+    }
   }
 
   const fixtureCreators = new Map(creators.map((creator) => [creator.id, creator]))
   const entries = [...getLocalUserPhotos(), ...photos].filter((photo) => photo.status === 'published' || photo.status === undefined)
   const comments = getLocalComments()
-  return entries.map((photo) => {
+  return { posts: entries.map((photo) => {
     const author = fixtureCreators.get(photo.creatorId)
     return {
       photo,
@@ -152,7 +163,7 @@ export async function fetchFeed(viewerId?: string): Promise<FeedPost[]> {
       isSaved: getLocalSet(LOCAL_SAVES_KEY).includes(photo.id),
       commentsCount: comments.filter((comment) => comment.photoId === photo.id).length,
     }
-  })
+  }) }
 }
 
 export async function toggleLike(photoId: string, viewerId?: string): Promise<boolean> {

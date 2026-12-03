@@ -10,6 +10,7 @@ export function HomePage() {
   const [posts, setPosts] = useState<FeedPost[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const [feedWarning, setFeedWarning] = useState('')
   const [activeComments, setActiveComments] = useState<string | null>(null)
   const [topic, setTopic] = useState('For you')
   useDocumentTitle('Home — ORBITAL')
@@ -17,8 +18,11 @@ export function HomePage() {
   const loadFeed = useCallback(async () => {
     setLoading(true)
     setLoadError('')
+    setFeedWarning('')
     try {
-      setPosts(await fetchFeed(user?.id))
+      const feed = await fetchFeed(user?.id)
+      setPosts(feed.posts)
+      setFeedWarning(feed.warning || '')
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : 'The photo feed could not be loaded.')
     } finally {
@@ -85,6 +89,7 @@ export function HomePage() {
         </div>
 
         {loadError && <p role="alert" className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{loadError}</p>}
+        {feedWarning && <p role="status" className="mb-4 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-muted">{feedWarning}</p>}
         {loading ? (
           <div className="space-y-5" aria-label="Loading photography feed">
             {[1, 2].map((item) => <div key={item} className="h-[520px] animate-pulse rounded-3xl bg-panel" />)}
