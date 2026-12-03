@@ -1,31 +1,26 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
-import { ArchivePage } from '@/pages/ArchivePage'
-import { AstrophotographyPage } from '@/pages/AstrophotographyPage'
-import { AuthPage } from '@/pages/AuthPage'
-import { AviationPage } from '@/pages/AviationPage'
-import { FavoritesPage } from '@/pages/FavoritesPage'
-import { HomePage } from '@/pages/HomePage'
-import { NotFoundPage } from '@/pages/NotFoundPage'
-import { PhotoDetailPage } from '@/pages/PhotoDetailPage'
-import { ProfilePage } from '@/pages/ProfilePage'
-import { UploadStudioPage } from '@/pages/UploadStudioPage'
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <AppShell />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'archive', element: <ArchivePage /> },
-      { path: 'astrophotography', element: <AstrophotographyPage /> },
-      { path: 'aviation', element: <AviationPage /> },
-      { path: 'photos/:photoId', element: <PhotoDetailPage /> },
-      { path: 'auth', element: <AuthPage /> },
-      { path: 'creators/:handle', element: <ProfilePage /> },
-      { path: 'studio', element: <UploadStudioPage /> },
-      { path: 'favorites', element: <FavoritesPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      { index: true, lazy: async () => ({ Component: (await import('@/pages/HomePage')).HomePage }) },
+      { path: 'archive', lazy: async () => ({ Component: (await import('@/pages/ArchivePage')).ArchivePage }) },
+      { path: 'astrophotography', lazy: async () => ({ Component: (await import('@/pages/AstrophotographyPage')).AstrophotographyPage }) },
+      { path: 'aviation', lazy: async () => ({ Component: (await import('@/pages/AviationPage')).AviationPage }) },
+      { path: 'photos/:photoId', lazy: async () => ({ Component: (await import('@/pages/PhotoDetailPage')).PhotoDetailPage }) },
+      { path: 'auth', lazy: async () => ({ Component: (await import('@/pages/AuthPage')).AuthPage }) },
+      { path: 'creators/:handle', lazy: async () => ({ Component: (await import('@/pages/ProfilePage')).ProfilePage }) },
+      { path: 'studio', lazy: async () => ({ Component: (await import('@/pages/UploadStudioPage')).UploadStudioPage }) },
+      { path: 'favorites', lazy: async () => ({ Component: (await import('@/pages/FavoritesPage')).FavoritesPage }) },
+      { path: 'saved', lazy: async () => ({ Component: (await import('@/pages/FavoritesPage')).FavoritesPage }) },
+      { path: 'discover', lazy: async () => ({ Component: (await import('@/pages/DiscoverPage')).DiscoverPage }) },
+      { path: 'friends', lazy: async () => ({ Component: (await import('@/pages/FriendsPage')).FriendsPage }) },
+      { path: 'messages', lazy: async () => ({ Component: (await import('@/pages/MessagesPage')).MessagesPage }) },
+      { path: 'notifications', lazy: async () => ({ Component: (await import('@/pages/NotificationsPage')).NotificationsPage }) },
+      { path: '*', lazy: async () => ({ Component: (await import('@/pages/NotFoundPage')).NotFoundPage }) },
     ],
   },
 ])

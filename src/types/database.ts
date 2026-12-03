@@ -15,10 +15,11 @@ export interface Database {
           user_id: string
           display_name: string
           handle: string
-          discipline_focus: 'astrophotography' | 'aviation'
+          discipline_focus: 'astrophotography' | 'aviation' | 'photography'
           bio: string
           location: string
           avatar_url: string | null
+          cover_url: string | null
           social_twitter: string | null
           social_instagram: string | null
           social_website: string | null
@@ -30,10 +31,11 @@ export interface Database {
           user_id: string
           display_name: string
           handle: string
-          discipline_focus?: 'astrophotography' | 'aviation'
+          discipline_focus?: 'astrophotography' | 'aviation' | 'photography'
           bio?: string
           location?: string
           avatar_url?: string | null
+          cover_url?: string | null
           social_twitter?: string | null
           social_instagram?: string | null
           social_website?: string | null
@@ -45,16 +47,18 @@ export interface Database {
           user_id?: string
           display_name?: string
           handle?: string
-          discipline_focus?: 'astrophotography' | 'aviation'
+          discipline_focus?: 'astrophotography' | 'aviation' | 'photography'
           bio?: string
           location?: string
           avatar_url?: string | null
+          cover_url?: string | null
           social_twitter?: string | null
           social_instagram?: string | null
           social_website?: string | null
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       photos: {
         Row: {
@@ -62,7 +66,8 @@ export interface Database {
           user_id: string
           title: string
           caption: string | null
-          discipline: 'astrophotography' | 'aviation'
+          discipline: 'astrophotography' | 'aviation' | 'photography'
+          category: string | null
           category_tag: string | null
           tags: string[]
           storage_path: string | null
@@ -110,7 +115,8 @@ export interface Database {
           user_id: string
           title: string
           caption?: string | null
-          discipline: 'astrophotography' | 'aviation'
+          discipline: 'astrophotography' | 'aviation' | 'photography'
+          category?: string | null
           category_tag?: string | null
           tags?: string[]
           storage_path?: string | null
@@ -155,7 +161,8 @@ export interface Database {
           user_id?: string
           title?: string
           caption?: string | null
-          discipline?: 'astrophotography' | 'aviation'
+          discipline?: 'astrophotography' | 'aviation' | 'photography'
+          category?: string | null
           category_tag?: string | null
           tags?: string[]
           storage_path?: string | null
@@ -195,6 +202,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       favorites: {
         Row: {
@@ -215,6 +223,7 @@ export interface Database {
           photo_id?: string
           created_at?: string
         }
+        Relationships: []
       }
       collections: {
         Row: {
@@ -250,6 +259,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       collection_photos: {
         Row: {
@@ -270,6 +280,7 @@ export interface Database {
           sort_order?: number
           created_at?: string
         }
+        Relationships: []
       }
       follows: {
         Row: {
@@ -287,7 +298,149 @@ export interface Database {
           following_id?: string
           created_at?: string
         }
+        Relationships: []
       }
+      photo_likes: {
+        Row: { user_id: string; photo_id: string; created_at: string }
+        Insert: { user_id: string; photo_id: string; created_at?: string }
+        Update: { user_id?: string; photo_id?: string; created_at?: string }
+        Relationships: []
+      }
+      comments: {
+        Row: {
+          id: string
+          photo_id: string
+          user_id: string
+          parent_id: string | null
+          content: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          photo_id: string
+          user_id: string
+          parent_id?: string | null
+          content: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          photo_id?: string
+          user_id?: string
+          parent_id?: string | null
+          content?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      friend_requests: {
+        Row: {
+          id: string
+          sender_id: string
+          receiver_id: string
+          status: 'pending' | 'accepted' | 'rejected' | 'cancelled'
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          sender_id: string
+          receiver_id: string
+          status?: 'pending' | 'accepted' | 'rejected' | 'cancelled'
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          sender_id?: string
+          receiver_id?: string
+          status?: 'pending' | 'accepted' | 'rejected' | 'cancelled'
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      conversations: {
+        Row: { id: string; created_at: string }
+        Insert: { id?: string; created_at?: string }
+        Update: { id?: string; created_at?: string }
+        Relationships: []
+      }
+      conversation_members: {
+        Row: { conversation_id: string; user_id: string; last_read_at: string | null; created_at: string }
+        Insert: { conversation_id: string; user_id: string; last_read_at?: string | null; created_at?: string }
+        Update: { conversation_id?: string; user_id?: string; last_read_at?: string | null; created_at?: string }
+        Relationships: []
+      }
+      messages: {
+        Row: {
+          id: string
+          conversation_id: string
+          sender_id: string
+          content: string
+          attachment_url: string | null
+          created_at: string
+          read_at: string | null
+        }
+        Insert: {
+          id?: string
+          conversation_id: string
+          sender_id: string
+          content: string
+          attachment_url?: string | null
+          created_at?: string
+          read_at?: string | null
+        }
+        Update: {
+          id?: string
+          conversation_id?: string
+          sender_id?: string
+          content?: string
+          attachment_url?: string | null
+          created_at?: string
+          read_at?: string | null
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          id: string
+          recipient_id: string
+          actor_id: string | null
+          type: 'like' | 'comment' | 'friend_request' | 'friend_accepted' | 'message'
+          reference_id: string | null
+          read_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          recipient_id: string
+          actor_id?: string | null
+          type: 'like' | 'comment' | 'friend_request' | 'friend_accepted' | 'message'
+          reference_id?: string | null
+          read_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          recipient_id?: string
+          actor_id?: string | null
+          type?: 'like' | 'comment' | 'friend_request' | 'friend_accepted' | 'message'
+          reference_id?: string | null
+          read_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      start_conversation: { Args: { other_user: string }; Returns: string }
     }
   }
 }

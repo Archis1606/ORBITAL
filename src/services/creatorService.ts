@@ -15,6 +15,7 @@ function mapProfile(profile: ProfileRow): Creator {
     bio: profile.bio,
     location: profile.location,
     avatarUrl: profile.avatar_url || undefined,
+    coverUrl: profile.cover_url || undefined,
     socialLinks: {
       twitter: profile.social_twitter || undefined,
       instagram: profile.social_instagram || undefined,

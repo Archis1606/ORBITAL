@@ -7,9 +7,11 @@ import type { Creator } from '@/types/models'
 export function ProfileSearch({
   onSelect,
   compact = false,
+  wide = false,
 }: {
   onSelect?: () => void
   compact?: boolean
+  wide?: boolean
 }) {
   const inputId = useId()
   const [query, setQuery] = useState('')
@@ -50,7 +52,7 @@ export function ProfileSearch({
   const isOpen = Boolean(query.trim())
 
   return (
-    <div className="relative">
+    <div className={wide ? 'relative w-full' : 'relative'}>
       <label className="sr-only" htmlFor={inputId}>
         Search profiles
       </label>
@@ -72,9 +74,9 @@ export function ProfileSearch({
               setError(null)
             }
           }}
-          placeholder={compact ? 'Search profiles' : 'Find observers'}
+          placeholder={compact ? 'Search profiles' : 'Find photographers'}
           autoComplete="off"
-          className={`${compact ? 'w-24 sm:w-32' : 'w-32 xl:w-40'} bg-transparent px-2 py-2 text-xs text-ivory outline-none placeholder:text-muted/70`}
+          className={`${wide ? 'w-full' : compact ? 'w-24 sm:w-32' : 'w-32 xl:w-40'} bg-transparent px-2 py-2 text-xs text-ivory outline-none placeholder:text-muted/70`}
         />
       </div>
       {isOpen ? (

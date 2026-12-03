@@ -1,4 +1,5 @@
 export type Discipline = 'astrophotography' | 'aviation'
+export type PhotoDiscipline = Discipline | 'photography'
 
 export type SampleFlag = 'SAMPLE' | 'USER'
 
@@ -98,10 +99,11 @@ export type Creator = {
   userId?: string
   displayName: string
   handle: string
-  disciplineFocus: Discipline
+  disciplineFocus: PhotoDiscipline
   bio: string
   location: string
   avatarUrl?: string
+  coverUrl?: string
   socialLinks?: {
     twitter?: string
     instagram?: string
@@ -115,7 +117,7 @@ export type Photo = {
   id: string
   userId?: string
   title: string
-  discipline: Discipline
+  discipline: PhotoDiscipline
   caption: string
   categoryTag?: AstroTag | AviationTag | string
   tags: string[]

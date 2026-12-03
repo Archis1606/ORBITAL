@@ -51,6 +51,7 @@ export function ProfilePage() {
         bio: authProfile.bio,
         location: authProfile.location,
         avatarUrl: authProfile.avatar_url || undefined,
+        coverUrl: authProfile.cover_url || undefined,
         socialLinks: {
           twitter: authProfile.social_twitter || undefined,
           instagram: authProfile.social_instagram || undefined,
@@ -83,6 +84,7 @@ export function ProfilePage() {
   const [editBio, setEditBio] = useState('')
   const [editLocation, setEditLocation] = useState('')
   const [editAvatar, setEditAvatar] = useState('')
+  const [editCover, setEditCover] = useState('')
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [editTwitter, setEditTwitter] = useState('')
   const [editInstagram, setEditInstagram] = useState('')
@@ -107,13 +109,15 @@ export function ProfilePage() {
           setEditBio(resolvedCreator.bio)
           setEditLocation(resolvedCreator.location)
           setEditAvatar(resolvedCreator.avatarUrl || '')
+          setEditCover(resolvedCreator.coverUrl || '')
           setEditTwitter(resolvedCreator.socialLinks?.twitter || '')
           setEditInstagram(resolvedCreator.socialLinks?.instagram || '')
           setEditWebsite(resolvedCreator.socialLinks?.website || '')
         }
       } catch {
         if (!cancelled) {
-          setProfileError('Profile data is unavailable. Check that the Supabase database migrations are applied.')
+          setCreator(initialCreator)
+          setProfileError(initialCreator ? null : 'Profile details could not be loaded. Please try again.')
         }
       } finally {
         if (!cancelled) setCreatorLoading(false)
@@ -236,6 +240,7 @@ export function ProfilePage() {
         bio: editBio,
         location: editLocation,
         avatar_url: avatarUrl,
+        cover_url: editCover || null,
         social_twitter: editTwitter || null,
         social_instagram: editInstagram || null,
         social_website: editWebsite || null,
@@ -248,6 +253,7 @@ export function ProfilePage() {
         bio: editBio,
         location: editLocation,
         avatarUrl: avatarUrl || undefined,
+        coverUrl: editCover || undefined,
         socialLinks: {
           twitter: editTwitter || undefined,
           instagram: editInstagram || undefined,
@@ -290,6 +296,8 @@ export function ProfilePage() {
     <div className="mx-auto max-w-7xl px-4 py-12 md:px-8 space-y-12">
       {/* Editorial Profile Header Card */}
       <section className="glass-panel relative overflow-hidden rounded-3xl border border-line bg-navy-deep p-6 md:p-10 shadow-2xl">
+        {creator.coverUrl ? <img src={creator.coverUrl} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20" /> : null}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/90 to-navy-deep/50" />
         {/* Background ambient lighting */}
         <div
           className={cn(
@@ -327,7 +335,7 @@ export function ProfilePage() {
                 </Badge>
                 <div className="flex items-center gap-1 rounded-full border border-cyan/30 bg-cyan/10 px-2.5 py-0.5 font-mono text-[0.65rem] text-cyan">
                   <ShieldCheck size={12} />
-                  <span>Verified Observer</span>
+                  <span>{creator.sample === 'SAMPLE' ? 'Featured creator' : 'ORBITAL member'}</span>
                 </div>
               </div>
 
@@ -442,7 +450,7 @@ export function ProfilePage() {
           <div className="rounded-2xl border border-line/60 bg-panel/50 p-3">
             <dt className="text-muted text-[0.65rem] uppercase">Total Appreciations</dt>
             <dd className="mt-1 font-display text-2xl text-ivory font-semibold">
-              {creator.stats?.likesReceived || 120}
+              {authorPhotos.reduce((total, photo) => total + photo.likesCount, 0)}
             </dd>
           </div>
         </div>
@@ -582,6 +590,19 @@ export function ProfilePage() {
                 value={editLocation}
                 onChange={(e) => setEditLocation(e.target.value)}
                 placeholder="e.g. Atacama Plateau / London Heathrow"
+                className="w-full rounded-xl border border-line bg-panel px-3 py-2 text-sm text-ivory focus:border-cyan focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
+                Profile Cover Image URL
+              </label>
+              <input
+                type="url"
+                value={editCover}
+                onChange={(event) => setEditCover(event.target.value)}
+                placeholder="https://..."
                 className="w-full rounded-xl border border-line bg-panel px-3 py-2 text-sm text-ivory focus:border-cyan focus:outline-none"
               />
             </div>

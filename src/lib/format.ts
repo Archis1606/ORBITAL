@@ -8,6 +8,8 @@ export function formatCaptureDate(isoDate: string) {
   return dateFormatter.format(new Date(`${isoDate}T00:00:00`))
 }
 
-export function disciplineLabel(discipline: 'astrophotography' | 'aviation') {
-  return discipline === 'astrophotography' ? 'Astrophotography' : 'Aviation'
+export function disciplineLabel(discipline: 'astrophotography' | 'aviation' | 'photography') {
+  if (discipline === 'astrophotography') return 'Astrophotography'
+  if (discipline === 'aviation') return 'Aviation'
+  return 'Photography'
 }

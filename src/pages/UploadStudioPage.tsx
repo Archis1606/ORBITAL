@@ -10,6 +10,7 @@ import {
   Sparkles,
   Plane,
   Telescope,
+  Camera,
   Layers,
   ArrowRight,
 } from 'lucide-react'
@@ -25,7 +26,7 @@ import {
   saveLocalUserPhoto,
   deleteLocalUserPhoto,
 } from '@/services/photoService'
-import type { Discipline, Photo } from '@/types/models'
+import type { PhotoDiscipline, Photo } from '@/types/models'
 import { cn } from '@/lib/cn'
 
 interface QueuedPhoto {
@@ -43,7 +44,7 @@ interface QueuedPhoto {
   // Common metadata
   title: string
   caption: string
-  discipline: Discipline
+  discipline: PhotoDiscipline
   categoryTag: string
   capturedAt: string
   camera: string
@@ -164,7 +165,7 @@ export function UploadStudioPage() {
         progress: 0,
         title: defaultTitle,
         caption: '',
-        discipline: 'astrophotography',
+        discipline: 'photography',
         categoryTag: 'Nebulae',
         capturedAt: new Date().toISOString().split('T')[0],
         camera: '',
@@ -623,7 +624,20 @@ export function UploadStudioPage() {
               <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-2">
                 Discipline Category
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <button
+                  type="button"
+                  onClick={() => updateActiveField('discipline', 'photography')}
+                  className={cn(
+                    'flex items-center justify-center gap-2 rounded-2xl border p-3 font-mono text-xs transition-all',
+                    activeItem.discipline === 'photography'
+                      ? 'border-cyan bg-cyan/15 text-cyan font-semibold shadow-[0_0_15px_rgba(62,224,255,0.2)]'
+                      : 'border-line text-muted hover:text-ivory',
+                  )}
+                >
+                  <Camera size={15} />
+                  <span>Photography</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => updateActiveField('discipline', 'astrophotography')}

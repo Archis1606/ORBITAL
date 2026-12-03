@@ -7,10 +7,11 @@ export type UserProfile = {
   user_id: string
   display_name: string
   handle: string
-  discipline_focus: 'astrophotography' | 'aviation'
+  discipline_focus: 'astrophotography' | 'aviation' | 'photography'
   bio: string
   location: string
   avatar_url?: string | null
+  cover_url?: string | null
   social_twitter?: string | null
   social_instagram?: string | null
   social_website?: string | null
